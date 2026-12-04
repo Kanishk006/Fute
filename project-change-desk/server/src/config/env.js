@@ -6,10 +6,12 @@ import 'dotenv/config';
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
-  // "http://a.com,http://b.com" -> ["http://a.com", "http://b.com"]
+  // "http://a.com, https://b.com/" -> ["http://a.com", "https://b.com"]
+  // Browsers send the Origin header WITHOUT a trailing slash, so trailing
+  // slashes are removed here; otherwise "https://app.vercel.app/" never matches.
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map((url) => url.trim())
+    .map((url) => url.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   // MongoDB Atlas connection string (contains credentials — keep it in .env only).
   mongodbUri: process.env.MONGODB_URI || '',
