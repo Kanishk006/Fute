@@ -1,4 +1,4 @@
-// Departments: admin assignment, migration defaults and department-based
+// Departments: no-API guarantees, server-side assignment, migration defaults and department-based
 // approval notifications for ALL six departments. Mock comparisons only.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,7 @@ before(async () => {
   }
   for (const [key, email] of Object.entries({
     alphaDesigner: 'designer@alpha.demo', alphaReviewer: 'reviewer@alpha.demo',
-    alphaMarketing: 'marketing@alpha.demo', alphaAdmin: 'admin@alpha.demo',
-    betaAdmin: 'admin@beta.demo', betaReviewer: 'reviewer@beta.demo',
+    alphaMarketing: 'marketing@alpha.demo', betaReviewer: 'reviewer@beta.demo',
   })) {
     const res = await request(app).post('/api/auth/login').send({ email, password: TEST_PASSWORD });
     assert.equal(res.status, 200, email);
@@ -88,68 +87,32 @@ describe('User department field', () => {
   });
 });
 
-describe('Department administration (admin only, own organisation only)', () => {
-  it('admin lists the users of their own organisation only, without password data', async () => {
-    const res = await request(app).get('/api/users').set(auth('alphaAdmin'));
-    assert.equal(res.status, 200);
-    assert.deepEqual(res.body.departments, DEPARTMENTS);
-    const emails = res.body.users.map((u) => u.email);
-    assert.ok(emails.includes('reviewer@alpha.demo'));
-    assert.ok(!emails.some((e) => e.includes('beta')));
-    assert.doesNotMatch(res.text, /password|\$2[aby]\$/);
-  });
-
-  it('admin assigns and unassigns a department', async () => {
-    const id = data.users.alphaReviewer._id;
-    const set = await request(app).patch(`/api/users/${id}/department`).set(auth('alphaAdmin')).send({ department: 'Finance' });
-    assert.equal(set.status, 200, set.text);
-    assert.equal(set.body.user.department, 'Finance');
-    assert.equal((await models.User.findById(id).lean()).department, 'Finance');
-
-    const unset = await request(app).patch(`/api/users/${id}/department`).set(auth('alphaAdmin')).send({ department: null });
-    assert.equal(unset.status, 200);
-    assert.equal(unset.body.user.department, null);
-  });
-
-  it('invalid departments, extra fields and malformed bodies are rejected (400)', async () => {
-    const url = `/api/users/${data.users.alphaReviewer._id}/department`;
-    for (const body of [{ department: 'Legal' }, { department: 'design' }, {}, { department: 'Finance', role: 'admin' }, { department: 'Finance', organisationId: String(data.orgs.beta._id) }]) {
-      assert.equal((await request(app).patch(url).set(auth('alphaAdmin')).send(body)).status, 400, JSON.stringify(body));
+describe('Changing departments', () => {
+  it('no API endpoint can change departments, roles or organisations (404)', async () => {
+    const id = data.users.alphaMarketing._id;
+    for (const who of ['alphaDesigner', 'alphaReviewer', 'alphaMarketing']) {
+      assert.equal((await request(app).get('/api/users').set(auth(who))).status, 404, who);
+      assert.equal((await request(app).patch(`/api/users/${id}/department`).set(auth(who)).send({ department: 'Finance' })).status, 404, who);
+      assert.equal((await request(app).patch('/api/auth/me').set(auth(who)).send({ department: 'Finance', role: 'reviewer' })).status, 404, who);
     }
-    const user = await models.User.findById(data.users.alphaReviewer._id).lean();
-    assert.equal(user.role, 'reviewer');
+    const user = await models.User.findById(id).lean();
+    assert.equal(user.department, 'Marketing');
+    assert.equal(user.role, 'marketing');
     assert.equal(String(user.organisationId), String(data.orgs.alpha._id));
   });
 
-  it('admin cannot change users of another organisation (404), or invalid ids (404)', async () => {
-    const beta = await request(app).patch(`/api/users/${data.users.betaReviewer._id}/department`).set(auth('alphaAdmin')).send({ department: 'Sales' });
-    assert.equal(beta.status, 404);
-    assert.equal((await models.User.findById(data.users.betaReviewer._id).lean()).department, null);
-    assert.equal((await request(app).patch('/api/users/nope/department').set(auth('alphaAdmin')).send({ department: 'Sales' })).status, 404);
-  });
+  it('the server-side setter assigns and unassigns, and only changes the department', async () => {
+    const { setDepartmentByEmail } = await import('../src/services/user.service.js');
+    const set = await setDepartmentByEmail('  Reviewer@Alpha.demo ', 'Finance');
+    assert.equal(set.department, 'Finance');
+    const stored = await models.User.findById(data.users.alphaReviewer._id).lean();
+    assert.equal(stored.department, 'Finance');
+    assert.equal(stored.role, 'reviewer');
+    assert.equal(String(stored.organisationId), String(data.orgs.alpha._id));
 
-  it('non-admins cannot list users or change departments, including their own (403)', async () => {
-    for (const who of ['alphaDesigner', 'alphaReviewer', 'alphaMarketing']) {
-      assert.equal((await request(app).get('/api/users').set(auth(who))).status, 403, who);
-      const self = who === 'alphaDesigner' ? data.users.alphaDesigner : who === 'alphaReviewer' ? data.users.alphaReviewer : data.users.alphaMarketing;
-      assert.equal((await request(app).patch(`/api/users/${self._id}/department`).set(auth(who)).send({ department: 'Finance' })).status, 403, who);
-    }
-    assert.equal((await request(app).get('/api/users')).status, 401);
-  });
-
-  it('there is no endpoint to change your own role/department via your profile', async () => {
-    assert.equal((await request(app).patch('/api/auth/me').set(auth('alphaMarketing')).send({ department: 'Finance', role: 'admin' })).status, 404);
-    assert.equal((await models.User.findById(data.users.alphaMarketing._id).lean()).role, 'marketing');
-  });
-
-  it('admins cannot upload, compare or approve (403)', async () => {
-    const { changeIds } = await alphaComparison([mockChange('Admin check', '1', '2')]);
-    assert.equal((await approve(changeIds[0], 'alphaAdmin')).status, 403);
-    assert.equal((await request(app).post(`/api/projects/${data.projects.cedar._id}/compare`).set(auth('alphaAdmin')).send({ oldVersion: 1, newVersion: 2 })).status, 403);
-    assert.equal(
-      (await request(app).post(`/api/projects/${data.projects.cedar._id}/documents`).set(auth('alphaAdmin')).attach('file', Buffer.from('x y z'), 'a.txt')).status,
-      403,
-    );
+    assert.equal((await setDepartmentByEmail('reviewer@alpha.demo', null)).department, null);
+    await assert.rejects(setDepartmentByEmail('reviewer@alpha.demo', 'Legal'), /Department must be one of/);
+    await assert.rejects(setDepartmentByEmail('nobody@alpha.demo', 'Sales'), /No user/);
   });
 });
 
@@ -186,7 +149,7 @@ describe('Approval notifications by department', () => {
     const { changeIds } = await alphaComparison([mockChange('Only finance', '1', '2', ['Finance'])]);
     await approve(changeIds[0]);
     const recipients = await recipientsOf(changeIds[0]);
-    assert.ok(!recipients.includes(String(data.users.alphaAdmin._id))); // unassigned
+    assert.ok(!recipients.includes(String(data.users.alphaReviewer._id))); // unassigned
     assert.ok(!recipients.includes(String(deptUsers.alpha.Sales._id)));
     assert.ok(!recipients.includes(String(data.users.alphaMarketing._id)));
   });
@@ -208,15 +171,16 @@ describe('Approval notifications by department', () => {
     }
   });
 
-  it('a department assigned by an admin takes effect for the next approval', async () => {
+  it('a newly assigned department takes effect for the next approval', async () => {
+    const { setDepartmentByEmail } = await import('../src/services/user.service.js');
     const target = data.users.alphaMarketing;
-    await request(app).patch(`/api/users/${target._id}/department`).set(auth('alphaAdmin')).send({ department: 'Construction' });
+    await setDepartmentByEmail(target.email, 'Construction');
     try {
       const { changeIds } = await alphaComparison([mockChange('Structure', '1', '2', ['Construction'])]);
       await approve(changeIds[0]);
       assert.ok((await recipientsOf(changeIds[0])).includes(String(target._id)));
     } finally {
-      await request(app).patch(`/api/users/${target._id}/department`).set(auth('alphaAdmin')).send({ department: 'Marketing' });
+      await setDepartmentByEmail(target.email, 'Marketing');
     }
   });
 

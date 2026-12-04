@@ -119,8 +119,8 @@ organisation** who are:
 2. the **designer who ran the comparison**.
 
 The approving reviewer is not notified about their own decision, and each user gets at most one
-notification per change. Admins assign departments on the **Team** page. See
-[DEPARTMENTS.md](DEPARTMENTS.md) for the department model, admin role and migration.
+notification per change. Departments are set on the server (`npm run set-department`). See
+[DEPARTMENTS.md](DEPARTMENTS.md) for the department model, defaults and migration.
 
 Example: approving *Sales gallery opening* (departments Sales, Marketing, Operations) notifies
 everyone in Alpha's Sales, Marketing and Operations departments plus Alpha Designer (comparison
@@ -173,7 +173,7 @@ and the "only if still pending" update guarantee it, even under concurrent reque
 ## Limitations
 
 - **No reopening or undo.** Decisions are final by design. Correcting one would need a new
-  workflow (e.g. a new comparison or an admin action recorded as a new audit entry).
+  workflow (e.g. a new comparison, or a correction recorded as a new audit entry).
 - **Fallback mode is not atomic.** See "Consistency" above. Atlas uses transactions.
 - **Append-only is enforced in the application** (Mongoose hooks), not by database permissions.
   Someone with direct database access could still change records.

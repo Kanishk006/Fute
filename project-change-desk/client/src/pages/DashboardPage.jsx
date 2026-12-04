@@ -55,7 +55,6 @@ const ROLE_HINTS = {
   designer: 'Upload new versions of a project brief and run comparisons.',
   reviewer: 'Review detected changes and approve or reject each one.',
   marketing: 'Follow review status and approved changes that affect your team.',
-  admin: 'Assign people to departments so the right teams are notified.',
 };
 
 export default function DashboardPage() {
@@ -84,10 +83,6 @@ export default function DashboardPage() {
           isReviewer && pending.data?.length > 0 ? (
             <ButtonLink to="/reviews" variant="primary" icon="review">
               Review {pending.data.length} pending
-            </ButtonLink>
-          ) : user.role === 'admin' ? (
-            <ButtonLink to="/team" variant="primary" icon="users">
-              Manage departments
             </ButtonLink>
           ) : null
         }

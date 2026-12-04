@@ -26,7 +26,6 @@ function navItems(user, counts) {
     },
     { to: '/approved', label: 'Approved changes', icon: 'approved' },
     { to: '/notifications', label: 'Notifications', icon: 'bell', count: counts.unread, countLabel: 'unread' },
-    ...(user.role === 'admin' ? [{ to: '/team', label: 'Team', icon: 'users' }] : []),
   ];
 }
 

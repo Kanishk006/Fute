@@ -38,8 +38,8 @@ export function StatusBadge({ status, label, title }) {
   );
 }
 
-const ROLE_TONES = { designer: 'primary', reviewer: 'pending', marketing: 'neutral', admin: 'warning' };
-const ROLE_LABELS = { designer: 'Designer', reviewer: 'Reviewer', marketing: 'Marketing', admin: 'Admin' };
+const ROLE_TONES = { designer: 'primary', reviewer: 'pending', marketing: 'neutral' };
+const ROLE_LABELS = { designer: 'Designer', reviewer: 'Reviewer', marketing: 'Marketing' };
 
 export function RoleBadge({ role }) {
   return (

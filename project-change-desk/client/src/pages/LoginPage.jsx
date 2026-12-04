@@ -12,9 +12,7 @@ const DEMO_ACCOUNTS = [
   { email: 'designer@alpha.demo', org: 'Alpha', role: 'designer' },
   { email: 'reviewer@alpha.demo', org: 'Alpha', role: 'reviewer' },
   { email: 'marketing@alpha.demo', org: 'Alpha', role: 'marketing' },
-  { email: 'admin@alpha.demo', org: 'Alpha', role: 'admin' },
   { email: 'reviewer@beta.demo', org: 'Beta', role: 'reviewer' },
-  { email: 'admin@beta.demo', org: 'Beta', role: 'admin' },
 ];
 
 const HIGHLIGHTS = [

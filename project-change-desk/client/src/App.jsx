@@ -1,7 +1,6 @@
 // Defines which page is shown for which URL.
 //  - Public pages (landing, login) use PublicLayout.
 //  - Signed-in pages use AppLayout (sidebar navigation) inside ProtectedRoute.
-//  - The Team page is limited to admins (the API enforces this too).
 import { Routes, Route } from 'react-router-dom';
 import { useAuth } from './context/useAuth.js';
 import AppLayout from './components/layout/AppLayout.jsx';
@@ -15,7 +14,6 @@ import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import ReviewQueuePage from './pages/ReviewQueuePage.jsx';
 import ApprovedFeedPage from './pages/ApprovedFeedPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
-import TeamPage from './pages/TeamPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -35,9 +33,6 @@ export default function App() {
           <Route path="/reviews" element={<ReviewQueuePage />} />
           <Route path="/approved" element={<ApprovedFeedPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
-          <Route element={<ProtectedRoute roles={['admin']} />}>
-            <Route path="/team" element={<TeamPage />} />
-          </Route>
         </Route>
       </Route>
 

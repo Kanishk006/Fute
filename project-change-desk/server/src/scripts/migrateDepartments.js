@@ -4,9 +4,9 @@
 //   npm run migrate:departments -- --apply   -> applies it
 //
 // Only users WITHOUT a department field are changed:
-//   designer -> Design, marketing -> Marketing, reviewer/admin -> unassigned (null)
-// Users that already have a department (or an explicit "unassigned" set by an
-// admin) are never touched. Nothing is deleted. Safe to run repeatedly.
+//   designer -> Design, marketing -> Marketing, reviewer -> unassigned (null)
+// Users that already have a department (including an explicit "unassigned")
+// are never touched. Nothing is deleted. Safe to run repeatedly.
 import { connectDB, disconnectDB } from '../config/db.js';
 import { applyDefaultDepartments } from '../services/user.service.js';
 

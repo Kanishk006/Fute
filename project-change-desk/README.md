@@ -12,7 +12,7 @@ authorised reviewers approve or reject changes, and affected departments are not
 > [docs/DOCUMENTS.md](docs/DOCUMENTS.md) (uploads, PDF extraction, versioning),
 > [docs/AI_COMPARISON.md](docs/AI_COMPARISON.md) (OpenAI comparison, evidence checks, cost),
 > [docs/APPROVALS.md](docs/APPROVALS.md) (approvals, audit, feed, notifications, consistency),
-> [docs/DEPARTMENTS.md](docs/DEPARTMENTS.md) (departments, admin role, migration),
+> [docs/DEPARTMENTS.md](docs/DEPARTMENTS.md) (departments, notification recipients, migration),
 > [docs/UI.md](docs/UI.md) (design system, components, responsive behaviour, accessibility).
 
 ## Tech stack
@@ -37,7 +37,7 @@ project-change-desk/
 │   ├── DOCUMENTS.md        # Uploads, file validation, PDF extraction, versioning
 │   ├── AI_COMPARISON.md    # AI comparison: hybrid design, evidence checks, retries, cost
 │   ├── APPROVALS.md        # Approval workflow, audit history, feed, notifications, transactions
-│   ├── DEPARTMENTS.md      # Departments, admin role, notification recipients, migration
+│   ├── DEPARTMENTS.md      # Departments, notification recipients, migration
 │   └── UI.md               # Design system, components, responsive behaviour, accessibility
 ├── client/                 # React app (Vite)
 │   ├── .env.example        # Frontend env template (VITE_API_URL)
@@ -51,7 +51,7 @@ project-change-desk/
 │       │   ├── layout/     # AppLayout (sidebar / mobile drawer), PublicLayout
 │       │   └── *.jsx       # Feature components: ChangeCard, ComparisonPanel, VersionTable, DocumentUpload…
 │       ├── pages/          # Landing, Login, Dashboard, Projects, ProjectDetail, Reviews, Approved,
-│       │                   #   Notifications, Team (admin), 404
+│       │                   #   Notifications, 404
 │       ├── context/        # AuthProvider/useAuth (who is logged in), ToastProvider/useToast
 │       ├── hooks/          # useAsync (loading/error/reload), useNavCounts (nav badges)
 │       ├── services/       # API calls (api.js = shared Axios instance, tokenStorage.js)
@@ -70,7 +70,7 @@ project-change-desk/
         ├── middleware/     # authenticate, requireRole, loadProject, uploadDocument, validate, errors
         ├── models/         # Mongoose models: Organisation, User, Project, Document, Comparison,
         │                   #   ChangeReview (audit), Notification
-        ├── scripts/        # seed, seedAssessmentDocuments (dev), migrateDepartments, createAdmin
+        ├── scripts/        # seed, seedAssessmentDocuments (dev), migrateDepartments, setDepartment
         ├── services/       # Business logic (auth, project, document, textExtraction, openai,
         │                   #   fieldDiff, changeAnalysis, evidenceVerification, comparison)
         ├── validators/     # Zod request schemas
@@ -171,12 +171,10 @@ The password for all of them is the `DEMO_PASSWORD` value in your `server/.env`.
 | designer@alpha.demo | designer | Design | Alpha | Cedar Heights |
 | reviewer@alpha.demo | reviewer | Unassigned | Alpha | Cedar Heights |
 | marketing@alpha.demo | marketing | Marketing | Alpha | Cedar Heights |
-| admin@alpha.demo | admin (departments only) | Unassigned | Alpha | Cedar Heights |
 | reviewer@beta.demo | reviewer | Unassigned | Beta | Maple Court |
-| admin@beta.demo | admin (departments only) | Unassigned | Beta | Maple Court |
 
-The admin accounts are new, separate accounts; no existing user was promoted. Existing databases
-can be migrated with `npm run migrate:departments` (dry run first). See
+Departments are set on the server only (`npm run set-department -- <email> <Department>`).
+Existing databases can be migrated with `npm run migrate:departments` (dry run first). See
 [docs/DEPARTMENTS.md](docs/DEPARTMENTS.md).
 
 ### How login works
@@ -290,8 +288,6 @@ All endpoints are under `/api`. Protected endpoints need the header
 | GET    | `/api/notifications` | ✅ | Your in-app notifications + unread count |
 | POST   | `/api/notifications/:notificationId/read` | ✅ owner | Mark one of your notifications as read |
 | POST   | `/api/notifications/read-all` | ✅ | Mark all of **your** unread notifications as read |
-| GET    | `/api/users` | ✅ admin | Users of your organisation with role and department |
-| PATCH  | `/api/users/:userId/department` | ✅ admin | Set a user's department (`{ "department": "Finance" }` or `null`) |
 
 Document request/response examples and every error code are in
 [docs/DOCUMENTS.md](docs/DOCUMENTS.md#endpoints). Comparison examples and error codes are in
@@ -409,9 +405,8 @@ repaired by the next attempt.
 - department in login and `/me`; invalid departments rejected
 - migration defaults (designer → Design, marketing → Marketing, others unassigned); existing values
   never overwritten; idempotent
-- admin can list and assign departments in their own organisation only; invalid values and extra
-  fields → 400; another organisation's user → 404; non-admins → 403 (also for themselves); admins
-  can't upload, compare or approve
+- no API endpoint can change departments, roles or organisations (404); the server-side setter
+  only changes the department and refuses unknown departments or emails
 - approval notifications for **each of the six departments**: same-organisation department members
   plus the comparison author only; multi-department changes give one notification per user; the
   approving reviewer is never notified; rejected changes notify nobody; Beta approvals never reach

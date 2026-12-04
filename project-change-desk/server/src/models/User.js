@@ -45,8 +45,9 @@ const userSchema = new mongoose.Schema(
     },
     // The department this user works in, INSIDE their organisation (a user
     // belongs to exactly one organisation, so membership is organisation-scoped).
-    // null = unassigned. Only an admin of the same organisation can change it
-    // (PATCH /api/users/:userId/department). Users can't change their own.
+    // null = unassigned. There is NO API endpoint that changes it (users can't
+    // change their own); it is set by the seed/migration defaults or the
+    // server-side `npm run set-department` script.
     department: {
       type: String,
       enum: { values: DEPARTMENTS, message: 'Department must be one of: ' + DEPARTMENTS.join(', ') },

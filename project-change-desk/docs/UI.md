@@ -12,7 +12,7 @@ surfaces, one accent colour, clear status labels and consistent spacing.
 | `base.css` | Reset, typography, links, the single focus-visible style, `.sr-only`, skip link, text helpers, reduced-motion rules |
 | `components.css` | Buttons, form fields, badges and status, panels, page header and breadcrumbs, tables (with stacking), loading, empty and error states, alerts, dialog, toasts, menu, segmented control, avatar, stat tiles |
 | `layout.css` | App shell (sidebar + content), mobile top bar and drawer, public layout, page grids |
-| `features.css` | Page compositions: project rows, dashboard activity, upload drop zone, comparison form, change card, review queue, approved feed, notifications, team, login, landing |
+| `features.css` | Page compositions: project rows, dashboard activity, upload drop zone, comparison form, change card, review queue, approved feed, notifications, login, landing |
 | `global.css` | Imports the five files above in order |
 
 Components only use tokens (`var(--…)`), so changing a colour or spacing step in `tokens.css`
@@ -47,8 +47,9 @@ Shared hooks: `useAsync` (loading, ready, error and reload for any API call) and
     `inert`, and Esc, the close button or the backdrop close it, returning focus to the menu button.
   - Choosing a page closes it.
 - **Navigation follows the role:** Dashboard, Projects, Reviews (pending count for reviewers),
-  Approved changes, Notifications (unread count), and **Team for admins only**. The server enforces
-  every permission anyway.
+  Approved changes and Notifications (unread count). Role-specific actions (upload, compare,
+  approve/reject) only appear for the roles that may use them; the server enforces every
+  permission anyway.
 - A **"Skip to content"** link appears on the first Tab.
 
 ## Responsive behaviour by page
@@ -62,7 +63,6 @@ Shared hooks: `useAsync` (loading, ready, error and reload for any API call) and
 | Reviews | Change details plus a separate "Your decision" column | Actions move below the details as two large buttons | Same, with 44px touch targets |
 | Approved changes | Table | Table | Labelled stacked rows |
 | Notifications | Dot + icon + content + "Mark as read" | Same | Icon hidden; action below the text with a large touch target |
-| Team | Table with a department selector and Save | Same | Stacked rows; full-width selector |
 | Login | Product summary on the left, sign-in card on the right | Single column | Single column, highlights hidden |
 | Dialogs | 520px (860px for document text) | Fits the screen width minus a margin | Full-width footer buttons, scrolling body, never taller than the screen |
 
@@ -88,6 +88,6 @@ Checked with headless Chrome against the production build and throwaway data, at
 - no console errors;
 - dialog, drawer and keyboard behaviour;
 - approve and reject through the UI;
-- department assignment, mark-all-read, login validation, and cross-organisation isolation.
+- mark-all-read, login validation, and cross-organisation isolation.
 
 See the final report of Step 7 for the exact results.

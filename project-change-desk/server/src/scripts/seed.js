@@ -21,9 +21,6 @@ const USERS = [
   { name: 'Alpha Reviewer', email: 'reviewer@alpha.demo', role: ROLES.REVIEWER, orgSlug: 'alpha' },
   { name: 'Alpha Marketing', email: 'marketing@alpha.demo', role: ROLES.MARKETING, orgSlug: 'alpha' },
   { name: 'Beta Reviewer', email: 'reviewer@beta.demo', role: ROLES.REVIEWER, orgSlug: 'beta' },
-  // Separate admin accounts (department management only). No existing user is promoted.
-  { name: 'Alpha Admin', email: 'admin@alpha.demo', role: ROLES.ADMIN, orgSlug: 'alpha' },
-  { name: 'Beta Admin', email: 'admin@beta.demo', role: ROLES.ADMIN, orgSlug: 'beta' },
 ];
 
 const PROJECTS = [
@@ -57,7 +54,7 @@ async function seedUsers(orgsBySlug, demoPassword) {
     if (!user) {
       // The pre-save hook in User.js hashes the password.
       // New users get their role's default department (designer -> Design,
-      // marketing -> Marketing; reviewers/admins stay unassigned).
+      // marketing -> Marketing; reviewers stay unassigned).
       const department = DEFAULT_DEPARTMENT_BY_ROLE[role] ?? null;
       await User.create({ name, email, role, organisationId, department, password: demoPassword });
       log('created', 'user', email);
@@ -66,7 +63,7 @@ async function seedUsers(orgsBySlug, demoPassword) {
 
     // Keep the demo account matching the seed definition. Only fields that
     // differ are touched, so a normal rerun changes nothing. The department is
-    // NOT reset here: an admin's assignment is kept.
+    // NOT reset here: a department set with `npm run set-department` is kept.
     let changed = false;
     if (user.name !== name) { user.name = name; changed = true; }
     if (user.role !== role) { user.role = role; changed = true; }

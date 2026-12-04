@@ -71,7 +71,7 @@ export async function seedTestData({ Organisation, User, Project }) {
   const beta = await Organisation.create({ name: 'Beta', slug: 'beta' });
 
   // Departments follow the seed's defaults: designer -> Design, marketing ->
-  // Marketing, reviewers/admins unassigned.
+  // Marketing, reviewers unassigned.
   const users = {};
   for (const [key, name, email, role, org, department] of [
     ['alphaDesigner', 'Alpha Designer', 'designer@alpha.demo', 'designer', alpha, 'Design'],
@@ -79,8 +79,6 @@ export async function seedTestData({ Organisation, User, Project }) {
     ['alphaMarketing', 'Alpha Marketing', 'marketing@alpha.demo', 'marketing', alpha, 'Marketing'],
     ['betaReviewer', 'Beta Reviewer', 'reviewer@beta.demo', 'reviewer', beta, null],
     ['betaDesigner', 'Beta Designer', 'designer@beta.test', 'designer', beta, 'Design'],
-    ['alphaAdmin', 'Alpha Admin', 'admin@alpha.demo', 'admin', alpha, null],
-    ['betaAdmin', 'Beta Admin', 'admin@beta.demo', 'admin', beta, null],
   ]) {
     users[key] = await User.create({ name, email, role, organisationId: org._id, department, password: TEST_PASSWORD });
   }

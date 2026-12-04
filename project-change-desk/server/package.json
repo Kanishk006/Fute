@@ -11,7 +11,7 @@
     "seed": "node src/scripts/seed.js",
     "seed:documents": "node src/scripts/seedAssessmentDocuments.js",
     "migrate:departments": "node src/scripts/migrateDepartments.js",
-    "create-admin": "node src/scripts/createAdmin.js",
+    "set-department": "node src/scripts/setDepartment.js",
     "test": "node --test --test-concurrency=1 --test-reporter=spec"
   },
   "engines": {

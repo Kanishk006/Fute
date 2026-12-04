@@ -36,10 +36,9 @@ export function initials(name = '') {
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase() || '?';
 }
 
-export const ROLE_LABELS = { designer: 'Designer', reviewer: 'Reviewer', marketing: 'Marketing', admin: 'Admin' };
+export const ROLE_LABELS = { designer: 'Designer', reviewer: 'Reviewer', marketing: 'Marketing' };
 export const roleLabel = (role) => ROLE_LABELS[role] ?? role;
 
-export const DEPARTMENTS = ['Design', 'Marketing', 'Sales', 'Construction', 'Finance', 'Operations'];
 export const departmentLabel = (department) => department ?? 'Unassigned';
 
 export const pluralise = (count, word, plural = `${word}s`) => `${count} ${count === 1 ? word : plural}`;
