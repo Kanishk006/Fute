@@ -1,0 +1,117 @@
+/* =========================================================================
+   Design tokens: every colour, size, radius, shadow and timing used by the
+   app is defined here ONCE. Components reference these variables only.
+   ========================================================================= */
+:root {
+  /* ---- Brand ---- */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-active: #3730a3;
+  --color-primary-subtle: #eef2ff;
+  --color-primary-border: #c7d2fe;
+  --color-primary-text: #3730a3;
+  --color-on-primary: #ffffff;
+
+  /* ---- Neutrals ---- */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafbfc;
+  --color-surface-sunken: #f2f4f7;
+  --color-surface-hover: #f4f5f7;
+  --color-border: #e4e7ec;
+  --color-border-subtle: #eef0f3;
+  --color-border-strong: #d0d5dd;
+  --color-text: #101828;
+  --color-text-secondary: #344054;
+  --color-text-muted: #5f6b7c; /* 5.2:1 on white */
+  --color-text-faint: #7a8494; /* decorative / large text only */
+
+  /* ---- Status (text / background / border) ---- */
+  --color-success: #067647;
+  --color-success-bg: #ecfdf3;
+  --color-success-border: #abefc6;
+  --color-success-solid: #079455;
+  --color-warning: #b54708;
+  --color-warning-bg: #fffaeb;
+  --color-warning-border: #fedf89;
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
+  --color-danger-border: #fecdca;
+  --color-danger-solid: #d92d20;
+  --color-pending: #175cd3;
+  --color-pending-bg: #eff8ff;
+  --color-pending-border: #b2ddff;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.875rem; /* 14px */
+  --text-md: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 2rem; /* 32px */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+
+  /* ---- Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 10px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 16px 32px -8px rgba(16, 24, 40, 0.18), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+
+  /* ---- Focus ---- */
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.28);
+  --focus-ring-danger: 0 0 0 3px rgba(217, 45, 32, 0.22);
+
+  /* ---- Motion ---- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Layout ---- */
+  --sidebar-width: 248px;
+  --topbar-height: 56px;
+  --content-max-width: 1160px;
+  --control-height: 38px;
+  --control-height-sm: 32px;
+  --touch-target: 44px;
+
+  /* ---- Layers ---- */
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-menu: 50;
+  --z-toast: 70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

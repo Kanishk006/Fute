@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Environment variables (secrets!) — only the .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Uploaded files (for the future upload feature)
+server/uploads/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor / OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private keys / certificates
+*.pem
+*.key
